@@ -4,4 +4,4 @@ homepage: "https://rule.codes"
 readme:
   family: E
 embedded-target: X
-layer: standards
+class: standard
