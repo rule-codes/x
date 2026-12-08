@@ -1,7 +1,0 @@
-# .github/metadata.yaml
-description: "Shared root namespace for the documents of X (formerly Twitter)."
-homepage: "https://rule.codes"
-readme:
-  family: E
-embedded-target: X
-class: standard
