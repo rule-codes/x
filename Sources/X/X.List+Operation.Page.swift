@@ -1,7 +1,7 @@
-public import Interface
-public import Interface_Walk
+public import Operation
+public import Operation_Walk
 
-extension X.List: Interface.Page where Item == X.Post {
+extension X.List: Operation.Page where Item == X.Post {
     public var elements: [X.Post] { data }
 
     public func next(after page: X.Post.Page) -> X.Post.Page? {

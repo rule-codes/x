@@ -6,7 +6,7 @@ import IETF_RFC_3986
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
-import Interface_Walk
+import Operation_Walk
 import Testing
 import X
 import X_Test_Support
@@ -190,8 +190,8 @@ extension X.API.Test.Integration {
     func `the walk over the list of posts reads every page`() async throws {
         let all = (1...5).map { X.Post.invented(Cardinal(UInt($0))) }
         let x = X.API(sending: X.API.served(.holding(.invented, posts: all)))
-        let limit = try #require(Interface.Walk.Limit(pages: 10, items: 100))
-        let posts = try await x.posts.walk(X.Posts.List.self, from: X.Post.Page(user: X.User.invented.id, count: 2), limit: limit)
+        let limit = try #require(Operation.Walk.Limit(pages: 10, items: 100))
+        let posts = try await X.Posts.List.walk(on: x.posts, from: X.Post.Page(user: X.User.invented.id, count: 2), limit: limit)
 
         #expect(posts == all)
     }
