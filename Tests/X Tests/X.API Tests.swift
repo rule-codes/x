@@ -6,6 +6,7 @@ import IETF_RFC_3986
 import IETF_RFC_9110
 import Interface
 import Interface_Test_Support
+import JSON
 import Operation_Walk
 import Testing
 import X
@@ -205,5 +206,16 @@ extension X.API.Test.Integration {
         _ = try await x.uploads.status(id: "1")
 
         #expect(recording.calls == [.users(.me()), .uploads(.status(id: "1"))])
+    }
+}
+
+extension X.API.Test.Unit {
+    @Test
+    func `a processing problem reads its code as a number`() throws {
+        let text = #"{"code":1,"name":"InvalidMedia","message":"Unsupported"}"#
+        let content = Array(text.utf8).map(Byte.init(bitPattern:))
+        let problem = try X.Upload.Processing.Problem.coder.parse(content.span)
+
+        #expect(problem == X.Upload.Processing.Problem(code: 1, name: "InvalidMedia", message: "Unsupported"))
     }
 }
