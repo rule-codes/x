@@ -19,32 +19,37 @@ extension X.Post.Page.Target: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) -> X.Post.Page {
-        let user = try HTTP.Segment.Value<X.User.ID>().parse(&input)
-        try HTTP.Segments("tweets").parse(&input)
-        let query = try HTTP.Query.form(X.Post.Page.Query.self).parse(&input)
-        return X.Post.Page(
-            user: user,
-            start: query.start,
-            count: query.count,
-            cursor: query.cursor,
-            fields: query.fields,
-            exclude: query.exclude
+    public var body: some HTTP.Router.`Protocol`<X.Post.Page> {
+        Coder.Witness(HTTP.Router.Request.self, HTTP.Router.Request.self) {
+            HTTP.Segment.Value<X.User.ID>()
+            "tweets"
+            HTTP.Query.form(X.Post.Page.Query.self)
+        }
+        .map(
+            to: { parts in
+                X.Post.Page(
+                    user: parts.first,
+                    start: parts.second.start,
+                    count: parts.second.count,
+                    cursor: parts.second.cursor,
+                    fields: parts.second.fields,
+                    exclude: parts.second.exclude
+                )
+            },
+            from: { page in
+                Pair(
+                    page.user,
+                    X.Post.Page.Query(
+                        start: page.start,
+                        count: page.count,
+                        cursor: page.cursor,
+                        fields: page.fields,
+                        exclude: page.exclude
+                    )
+                )
+            }
         )
-    }
-
-    public func serialize(_ output: X.Post.Page, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        try HTTP.Segment.Value<X.User.ID>().serialize(output.user, into: &buffer)
-        try HTTP.Segments("tweets").serialize((), into: &buffer)
-        let query = X.Post.Page.Query(
-            start: output.start,
-            count: output.count,
-            cursor: output.cursor,
-            fields: output.fields,
-            exclude: output.exclude
-        )
-        try HTTP.Query.form(X.Post.Page.Query.self).serialize(query, into: &buffer)
     }
 }

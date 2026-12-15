@@ -18,13 +18,14 @@ extension X.Upload.Command: Coding {
 
     public typealias Failure = HTTP.Router.Error
 
-    public typealias Body = Never
+    @Coder.Builder<HTTP.Router.Request, HTTP.Router.Request>
 
-    public func parse(_ input: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        guard try HTTP.Query.Field<String>("command").parse(&input) == rawValue else { throw .mismatch }
-    }
-
-    public func serialize(_ output: Void, into buffer: inout HTTP.Router.Request) throws(HTTP.Router.Error) {
-        try HTTP.Query.Field<String>("command").serialize(rawValue, into: &buffer)
+    public var body: some HTTP.Router.`Protocol`<Void> {
+        HTTP.Query.Field<String>("command").map(
+            to: { text throws(HTTP.Router.Error) in
+                guard text == rawValue else { throw .mismatch }
+            },
+            from: { rawValue }
+        )
     }
 }
