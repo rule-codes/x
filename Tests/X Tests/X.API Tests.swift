@@ -59,7 +59,7 @@ extension X.API.Test.Unit {
         let request = try X.API.router.request(for: call)
 
         #expect(request.method == .get)
-        #expect(request.target.reference == "/2/users/me")
+        #expect(request.target.reference == "/2/users/me?user.fields=confirmed_email,profile_image_url")
         #expect(try X.API.Laws.reads(call))
     }
 
@@ -217,5 +217,15 @@ extension X.API.Test.Unit {
         let problem = try X.Upload.Processing.Problem.coder.parse(content.span)
 
         #expect(problem == X.Upload.Processing.Problem(code: 1, name: "InvalidMedia", message: "Unsupported"))
+    }
+
+    @Test
+    func `a user reads its confirmed email and its picture`() throws {
+        let text = #"{"data":{"id":"1","username":"ada","name":"Ada","confirmed_email":"ada@example.com","profile_image_url":"https://pbs.twimg.com/a.jpg"}}"#
+        let content = Array(text.utf8).map(Byte.init(bitPattern:))
+        let user = try X.Data<X.User>.coder.parse(content.span).data
+
+        #expect(user.email == "ada@example.com")
+        #expect(user.picture?.description == "https://pbs.twimg.com/a.jpg")
     }
 }

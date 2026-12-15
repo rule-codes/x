@@ -34,7 +34,7 @@
 
             #expect(try await x.users.me().data == .invented)
             let request = try #require(asked.withLock { $0.first })
-            #expect(request.target.reference == "https://api.x.com/2/users/me")
+            #expect(request.target.reference == "https://api.x.com/2/users/me?user.fields=confirmed_email,profile_image_url")
             #expect(request.headers[.authorization].first?.text == "Bearer access-1")
         }
 
